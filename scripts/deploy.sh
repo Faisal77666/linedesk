@@ -591,7 +591,7 @@ if grep -qx voice-link <<<"$stack_services"; then
   if [ "$(uname -s)" = Linux ]; then
     link_dev=$(ip -4 -o addr show | awk -v ip="$link_ip" '{ split($4, a, "/") } a[1] == ip { print $2; exit }')
     [ -n "$link_dev" ] || refuse_link "$link_ip is not an address of this server (is WireGuard up?)"
-    ip -d link show dev "$link_dev" | grep -qw wireguard ||
+    grep -qw wireguard < <(ip -d link show dev "$link_dev") ||
       refuse_link "$link_ip is on $link_dev, which is not a WireGuard interface: the link is plain HTTP and must run inside WireGuard"
     systemctl is-active --quiet linedesk-voice-link-firewall.service ||
       refuse_link "linedesk-voice-link-firewall is not active (run sudo ops/server/setup.sh; journalctl -u linedesk-voice-link-firewall)"
